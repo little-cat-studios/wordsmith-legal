@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reset your password — Wordsmith</title>
+  <style>
+    :root {
+      --bg: #1a1612;
+      --panel: #2a221c;
+      --line: #5c4636;
+      --ink: #f4ebe1;
+      --muted: #d9cbbd;
+      --soft: #a89888;
+      --accent: #c9a36a;
+      --danger: #e8a090;
+      --ok: #b7d7a8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 32px 16px;
+    }
+    .wrap {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .eyebrow {
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-align: center;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    h1 {
+      margin: 10px 0 0;
+      font-size: 28px;
+      font-weight: normal;
+      text-align: center;
+    }
+    h2 {
+      margin: 24px 0 8px;
+      font-size: 22px;
+      font-weight: normal;
+    }
+    p { margin: 0 0 12px; line-height: 1.55; color: var(--muted); font-size: 15px; }
+    .rule {
+      height: 1px;
+      margin: 18px 0;
+      background: linear-gradient(90deg, transparent, #8b6a45, transparent);
+    }
+    label {
+      display: block;
+      margin: 14px 0 6px;
+      font-size: 13px;
+      color: var(--soft);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .field {
+      position: relative;
+    }
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 64px 12px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #1f1915;
+      color: var(--ink);
+      font-size: 16px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+    .hint {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--soft);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    button.submit {
+      width: 100%;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      background: var(--accent);
+      color: #1a1612;
+      font-weight: 700;
+      font-size: 16px;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+    button.submit:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    .status {
+      margin-top: 16px;
+      min-height: 1.4em;
+      font-size: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--ok); }
+    .status.info { color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="eyebrow">Little Cat Studios</p>
+    <h1>Wordsmith</h1>
+    <div class="rule"></div>
+
+    <section id="loadingPanel">
+      <h2>Reset your password</h2>
+      <p class="status info" id="loadingStatus">Checking your reset link…</p>
+    </section>
+
+    <section id="errorPanel" class="hidden">
+      <h2>Reset link unavailable</h2>
+      <p id="errorCopy">This password reset link is invalid or has expired.</p>
+      <p class="hint">Request a new reset link from Wordsmith (Sign In → Forgot Password), then open the newest email.</p>
+    </section>
+
+    <section id="formPanel" class="hidden">
+      <h2>Reset your password</h2>
+      <p>Choose a new password for your Wordsmith account.</p>
+      <form id="resetForm" novalidate>
+        <label for="password">New password</label>
+        <div class="field">
+          <input id="password" name="password" type="password" autocomplete="new-password" required />
+          <button class="toggle" type="button" data-target="password" aria-label="Show password">Show</button>
+        </div>
+
+        <label for="confirm">Confirm new password</label>
+        <div class="field">
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+          <button class="toggle" type="button" data-target="confirm" aria-label="Show confirmation">Show</button>
+        </div>
+
+        <p class="hint">
+          Use at least 8 characters, including one uppercase letter, one lowercase letter,
+          one number, and one special character.
+        </p>
+
+        <button class="submit" id="submitBtn" type="submit">Update password</button>
+        <p class="status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="successPanel" class="hidden">
+      <h2>Password updated</h2>
+      <p>Your password was changed successfully. You can return to Wordsmith and sign in with your new password.</p>
+    </section>
+  </main>
+
+  <!-- Development Supabase project (public anon/publishable key only). -->
+  <script>
+    window.WORDSMITH_RESET = {
+      supabaseUrl: "https://fonarxmskrknfoxydnto.supabase.co",
+      supabaseAnonKey: "sb_publishable_2mmYC6f0G_EKe2tZeY1AoQ_K0oASubc",
+      minLength: 8,
+      maxLength: 128,
+      specialChars: "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~"
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <script src="./reset-password.js"></script>
+</body>
+</html>
